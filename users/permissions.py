@@ -14,6 +14,10 @@ class IsStudent(BasePermission):
 
 
 class IsInstructorOwner(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and getattr(user, "is_instructor", lambda: False)())
+
     def has_object_permission(self, request, view, obj):
         user = request.user
         return bool(user and user.is_authenticated and getattr(user, "is_instructor", lambda: False)() and getattr(obj, "instructor", None) == user)
